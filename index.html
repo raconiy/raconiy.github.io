@@ -41,12 +41,16 @@
       body.theme-luka .news-list li { grid-template-columns: 64px minmax(0,1fr); gap: 9px; }
     }
   </style>
+  <link rel="stylesheet" href="assets/css/homepage-refinements.css">
 </head>
 <body class="theme-luka">
   <nav class="top-nav">
     <div class="nav-container">
       <div class="nav-left"><a href="./">Home</a></div>
       <div class="nav-right">
+        <a href="#publications">Publications</a>
+        <a href="notes.html">Notes</a>
+        <a href="assets/wangxiangbo_cv.pdf">CV</a>
         <button id="themeToggle" class="theme-toggle" title="Toggle theme" aria-label="Toggle theme"><i class="fa-solid fa-moon"></i></button>
       </div>
     </div>
@@ -81,9 +85,41 @@
         <h2 class="section-title">About Me</h2>
         <div class="section-body">
           <p class="about-lede">I am an incoming Ph.D. student at <a href="https://www.westlake.edu.cn/">Westlake University</a> (Fall 2027), joining the <strong>Scalable Inverse Graphics Lab</strong>, advised by Prof. <a href="https://www.westlake.edu.cn/faculty/xiangru-huang.html">Xiangru Huang</a>.</p>
-          <p>My research interests focus on <strong>3D vision</strong>, <strong>world models</strong>, and <strong>video generation</strong>, with an emphasis on geometry-aware generative models and <strong>agentic systems</strong> that perceive, predict, and interact with the world.</p>
-          <p>I am currently an undergraduate in Communication Engineering at Hangzhou Dianzi University. I have worked with <a href="https://cuiziteng.github.io/">Ziteng Cui</a> at HKUST (Guangzhou) and <a href="https://sites.google.com/view/delvincezhang/">Delvin Ce Zhang</a> at the University of Sheffield.</p>
-          <p><a href="mailto:23200410@hdu.edu.cn">Email</a> &nbsp;/&nbsp; <a href="https://scholar.google.com/citations?user=8E-eDOIAAAAJ&amp;hl=en">Google Scholar</a> &nbsp;/&nbsp; <a href="https://github.com/raconiy">GitHub</a> &nbsp;/&nbsp; <a href="assets/wangxiangbo_cv.pdf">Download my CV</a></p>
+          <p>I study <strong>3D vision</strong> and <strong>world models</strong>, with a focus on reconstructing detailed scenes from sparse views. I’m currently an undergraduate at Hangzhou Dianzi University and publish as <strong>Xiangbo Wang</strong>.</p>
+          <p class="about-contacts"><a href="mailto:23200410@hdu.edu.cn">Email</a> &nbsp;/&nbsp; <a href="https://scholar.google.com/citations?user=8E-eDOIAAAAJ&amp;hl=en">Google Scholar</a> &nbsp;/&nbsp; <a href="https://github.com/raconiy">GitHub</a> &nbsp;/&nbsp; <a href="assets/wangxiangbo_cv.pdf">Download my CV</a></p>
+        </div>
+      </div>
+
+      <div class="section" id="publications">
+        <h2 class="section-title">Selected Publications</h2>
+        <div class="section-body">
+          <div class="publications">
+            <ol class="bibliography">
+              <li><div class="publication-item"><figure class="result">
+          <div class="comparison" id="sr3r-comparison">
+            <img src="assets/papers/sr3r-room-result.webp" alt="SR3R reconstruction of a bedroom. The window frames and wall art have sharper outlines." width="256" height="256">
+            <img class="baseline-layer" src="assets/papers/sr3r-room-baseline.webp" alt="NoPoSplat baseline rendering of the same bedroom." width="256" height="256">
+            <span class="image-key base">Baseline</span><span class="image-key ours">SR3R</span>
+            <span class="split-line" aria-hidden="true"><span>‹ ›</span></span>
+            <input type="range" min="0" max="100" value="48" aria-label="Adjust comparison between the baseline and SR3R" aria-describedby="comparison-caption" hidden>
+          </div>
+          <figcaption id="comparison-caption">NoPoSplat / SR3R · <a href="https://openaccess.thecvf.com/content/CVPR2026/papers/Feng_SR3R_Rethinking_Super-Resolution_3D_Reconstruction_With_Feed-Forward_Gaussian_Splatting_CVPR_2026_paper.pdf#page=1">Fig. 1</a></figcaption>
+        </figure><div class="pub-content"><div class="title"><a href="https://arxiv.org/abs/2602.24020">SR3R: Rethinking Super-Resolution 3D Reconstruction With Feed-Forward Gaussian Splatting</a></div><div class="author"><details class="authors"><summary>Xiang Feng*, <strong>Xiangbo Wang*</strong> et al.</summary><span>Xiang Feng*, <strong>Xiangbo Wang*</strong>, Tieshi Zhong, Chengkai Wang, Yiting Zhao, Tianxiang Xu, Zhenzhong Kuang, Feiwei Qin, Xuefei Yin, Yanming Zhu</span></details></div><div class="periodical"><em>CVPR</em>, 2026</div><div class="links"><a href="https://xiangfeng66.github.io/SR3R/">Project</a> / <a href="https://arxiv.org/abs/2602.24020">Paper</a> / <a href="https://openaccess.thecvf.com/content/CVPR2026/papers/Feng_SR3R_Rethinking_Super-Resolution_3D_Reconstruction_With_Feed-Forward_Gaussian_Splatting_CVPR_2026_paper.pdf">PDF</a></div><p class="summary">SR3R reconstructs a high-resolution 3D scene from a few low-resolution images in one forward pass.</p></div></div></li>
+              <li><div class="publication-item"><figure class="result audio-demo">
+                  <img class="waveform" src="assets/papers/switchcodec-waveform.webp" width="560" height="120" alt="">
+                  <audio controls preload="none" src="assets/papers/switchcodec-speech-01.wav" aria-label="Play SwitchCodec speech sample 01"></audio>
+                  <figcaption>SwitchCodec output · LibriTTS · <a href="https://raconiy.github.io/Switchcodec/#speech">Speech samples</a></figcaption>
+                </figure><div class="pub-content"><div class="title"><a href="https://cmsworkshops.com/ICASSP2026/view_paper.php?PaperNum=10795">SwitchCodec: Adaptive Residual-Expert Sparse Quantization for High-Fidelity Neural Audio Coding</a></div><div class="author"><strong>Xiangbo Wang</strong>, Wenbin Jiang, Jin Wang, Yubo You, Sheng Fang, Fei Wen</div><div class="periodical"><em>ICASSP</em>, 2026 <strong>(Oral)</strong></div><div class="links"><a href="https://raconiy.github.io/Switchcodec/">Project</a> / <a href="https://cmsworkshops.com/ICASSP2026/view_paper.php?PaperNum=10795">Paper</a> / <a href="https://cmsworkshops.com/ICASSP2026/goto_manuscript.php?pn=10795">Manuscript</a> / <a href="assets/papers/switchcodec-pipeline.png">Method figure</a></div><p class="summary">Content-adaptive neural audio coding with sparsely routed residual experts.</p></div></div></li>
+              <li><div class="publication-item"><figure class="result evidence-demo">
+                  <a class="evidence-link" href="https://arxiv.org/html/2607.28375v1#Sx3.F3" aria-label="See the full evidence trace in HyperClaim Figure 3">
+                    <img src="assets/papers/hyperclaim-evidence.webp" alt="Three video frames from the wildfire news example analyzed in the paper" width="641" height="135" loading="lazy">
+                    <span class="claim-example">“evacuation orders”</span>
+                    <span class="evidence-description">Claim phrase matched to text and frames</span>
+                  </a>
+                  <figcaption>Evidence trace · <a href="https://arxiv.org/html/2607.28375v1#Sx3.F3">Fig. 3</a></figcaption>
+                </figure><div class="pub-content"><div class="title"><a href="https://arxiv.org/abs/2607.28375">HyperClaim: Fine-Grained Cross-Modal Hypergraph Reasoning for Video Misinformation Detection</a></div><div class="author"><strong>Xiangbo Wang</strong>, Jiasheng Zhang, Xingtong Yu, Luoqiang Lei, Delvin Ce Zhang</div><div class="periodical"><em>arXiv preprint</em>, 2026 · Submitted</div><div class="links"><a href="https://arxiv.org/abs/2607.28375">Paper</a> / <a href="https://arxiv.org/pdf/2607.28375">PDF</a> / <a href="assets/papers/hyperclaim-pipeline.png">Method figure</a></div><p class="summary">Fine-grained temporal hypergraph reasoning over text, evidence, and video frames.</p></div></div></li>
+            </ol>
+          </div>
         </div>
       </div>
 
@@ -128,29 +164,19 @@
         <h2 class="section-title">Experience</h2>
         <div class="section-body">
           <div class="card timeline-item"><div class="experience-item"><img src="assets/img/universities/hkust-gz.png" alt="HKUST (Guangzhou)" class="institution-logo institution-icon"><div class="experience-content"><p class="exp-title"><strong>RAWLab, HKUST (Guangzhou)</strong></p><p class="exp-detail">Research Assistant · With <a href="https://cuiziteng.github.io/">Ziteng Cui</a></p><p class="exp-detail">Computational photography</p><p class="exp-period">Jul 2026 – Present</p></div></div></div>
-          <div class="card timeline-item"><div class="experience-item"><img src="assets/img/universities/sheffield.svg" alt="University of Sheffield" class="institution-logo institution-crop"><div class="experience-content"><p class="exp-title"><strong>University of Sheffield</strong></p><p class="exp-detail">Research Assistant · With <a href="https://sites.google.com/view/delvincezhang/">Delvin Ce Zhang</a></p><p class="exp-detail">Multimodal video reasoning</p><p class="exp-period">Mar 2026 – Present</p></div></div></div>
+          <div class="card timeline-item"><div class="experience-item"><img src="assets/img/universities/sheffield.svg" alt="University of Sheffield" class="institution-logo sheffield-logo" width="150" height="60"><div class="experience-content"><p class="exp-title"><strong>University of Sheffield</strong></p><p class="exp-detail">Research Assistant · With <a href="https://sites.google.com/view/delvincezhang/">Delvin Ce Zhang</a></p><p class="exp-detail">Multimodal video reasoning</p><p class="exp-period">Mar 2026 – Present</p></div></div></div>
           <div class="card timeline-item"><div class="experience-item"><img src="assets/img/universities/hdu.svg" alt="Hangzhou Dianzi University" class="institution-logo institution-crop"><div class="experience-content"><p class="exp-title"><strong>MILab, Hangzhou Dianzi University</strong></p><p class="exp-detail">3D reconstruction and generation</p><p class="exp-period">2025 – Present</p></div></div></div>
           <div class="card timeline-item"><div class="experience-item"><img src="assets/img/universities/hdu.svg" alt="Hangzhou Dianzi University" class="institution-logo institution-crop"><div class="experience-content"><p class="exp-title"><strong>IIPL, Hangzhou Dianzi University</strong></p><p class="exp-detail">Neural audio coding</p><p class="exp-period">2024 – Present</p></div></div></div>
-        </div>
-      </div>
-
-      <div class="section" id="publications">
-        <h2 class="section-title">Selected Publications</h2>
-        <div class="section-body">
-          <div class="publications">
-            <ol class="bibliography">
-              <li><div class="publication-item"><a href="assets/papers/sr3r-pipeline.png"><img class="publication-thumb" src="assets/papers/sr3r-pipeline.png" alt="SR3R pipeline"></a><div class="pub-content"><div class="title"><a href="https://arxiv.org/abs/2602.24020">SR3R: Rethinking Super-Resolution 3D Reconstruction With Feed-Forward Gaussian Splatting</a></div><div class="author">Xiang Feng*, <strong>Xiangbo Wang*</strong>, Tieshi Zhong, Chengkai Wang, Yiting Zhao, Tianxiang Xu, Zhenzhong Kuang, Feiwei Qin, Xuefei Yin, Yanming Zhu</div><div class="periodical"><em>CVPR</em>, 2026</div><div class="links"><a href="https://xiangfeng66.github.io/SR3R/">Project</a> / <a href="https://arxiv.org/abs/2602.24020">Paper</a> / <a href="https://openaccess.thecvf.com/content/CVPR2026/papers/Feng_SR3R_Rethinking_Super-Resolution_3D_Reconstruction_With_Feed-Forward_Gaussian_Splatting_CVPR_2026_paper.pdf">PDF</a></div><p class="summary">Feed-forward high-resolution 3D Gaussian reconstruction from sparse low-resolution views.</p></div></div></li>
-              <li><div class="publication-item"><a href="assets/papers/switchcodec-pipeline.png"><img class="publication-thumb" src="assets/papers/switchcodec-pipeline.png" alt="SwitchCodec architecture"></a><div class="pub-content"><div class="title"><a href="https://cmsworkshops.com/ICASSP2026/view_paper.php?PaperNum=10795">SwitchCodec: Adaptive Residual-Expert Sparse Quantization for High-Fidelity Neural Audio Coding</a></div><div class="author"><strong>Xiangbo Wang</strong>, Wenbin Jiang, Jin Wang, Yubo You, Sheng Fang, Fei Wen</div><div class="periodical"><em>ICASSP</em>, 2026 <strong>(Oral)</strong></div><div class="links"><a href="https://cmsworkshops.com/ICASSP2026/view_paper.php?PaperNum=10795">Paper</a> / <a href="https://cmsworkshops.com/ICASSP2026/goto_manuscript.php?pn=10795">Manuscript</a></div><p class="summary">Content-adaptive neural audio coding with sparsely routed residual experts.</p></div></div></li>
-              <li><div class="publication-item"><a href="assets/papers/hyperclaim-pipeline.png"><img class="publication-thumb" src="assets/papers/hyperclaim-pipeline.png" alt="HyperClaim pipeline"></a><div class="pub-content"><div class="title"><a href="https://arxiv.org/abs/2607.28375">HyperClaim: Fine-Grained Cross-Modal Hypergraph Reasoning for Video Misinformation Detection</a></div><div class="author"><strong>Xiangbo Wang</strong>, Jiasheng Zhang, Xingtong Yu, Luoqiang Lei, Delvin Ce Zhang</div><div class="periodical"><em>arXiv preprint</em>, 2026 · Submitted</div><div class="links"><a href="https://arxiv.org/abs/2607.28375">Paper</a> / <a href="https://arxiv.org/pdf/2607.28375">PDF</a></div><p class="summary">Fine-grained temporal hypergraph reasoning over text, evidence, and video frames.</p></div></div></li>
-            </ol>
-          </div>
         </div>
       </div>
 
       <div class="section" id="notes">
         <h2 class="section-title">Notes</h2>
         <div class="section-body">
-          <div class="notes-callout"><p>Reading notes on 3D vision, spatial memory, world models, and agentic systems. <a href="notes.html">Browse all notes →</a></p></div>
+          <div class="notes-callout"><p>Reading notes on 3D vision, spatial memory, world models, and agentic systems.</p><ul class="note-picks">
+            <li><a href="note-lingbot-map.html">LingBot-Map: Memory for Streaming Reconstruction</a></li>
+            <li><a href="note-wmmllm.html">WM^MLLM: Turning MLLMs into World Models</a></li>
+          </ul><p><a href="notes.html">Browse all notes →</a></p></div>
         </div>
       </div>
     </section>
@@ -166,17 +192,15 @@
       function setTheme(isDark) {
         document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
         icon.classList.toggle('fa-sun', isDark); icon.classList.toggle('fa-moon', !isDark);
-        localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        try { localStorage.setItem('theme', isDark ? 'dark' : 'light'); } catch {}
       }
-      const savedTheme = localStorage.getItem('theme');
+      let savedTheme;
+      try { savedTheme = localStorage.getItem('theme'); } catch {}
       const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
       setTheme(savedTheme ? savedTheme === 'dark' : prefersDark);
       themeToggle.addEventListener('click', function() { setTheme(document.documentElement.getAttribute('data-theme') !== 'dark'); });
-      if ('IntersectionObserver' in window) {
-        const observer = new IntersectionObserver(function(entries) { entries.forEach(function(entry) { if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); } }); }, { threshold: 0.1 });
-        document.querySelectorAll('.section').forEach(function(el) { observer.observe(el); });
-      } else document.querySelectorAll('.section').forEach(function(el) { el.classList.add('visible'); });
     })();
   </script>
+  <script src="assets/js/publication-comparison.js"></script>
 </body>
 </html>
