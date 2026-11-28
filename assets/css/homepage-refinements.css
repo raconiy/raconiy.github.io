@@ -58,3 +58,75 @@ body.theme-luka .institution-logo.sheffield-logo {
   body.theme-luka .institution-logo.sheffield-logo { width:116px; }
 }
 @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+
+#experience {
+  --logo-column: 135px;
+  --record-link: #35645e;
+  --record-detail: #655f56;
+  --record-date: #6d675e;
+}
+[data-theme="dark"] #experience {
+  --record-link: #a4cec2;
+  --record-detail: var(--luka-text);
+  --record-date: var(--luka-secondary);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) #experience {
+    --record-link: #a4cec2;
+    --record-detail: var(--luka-text);
+    --record-date: var(--luka-secondary);
+  }
+}
+#experience .timeline-item {
+  margin-left: 0;
+  padding: 0 0 16px 21px;
+}
+#experience .timeline-item:last-child { padding-bottom: 0; }
+#experience .timeline-item::before {
+  left: 4px;
+  top: 10px;
+  bottom: -10px;
+  width: 1px;
+  background: color-mix(in srgb, var(--luka-accent) 48%, var(--luka-bg));
+}
+#experience .timeline-item:last-child::before { display: none; }
+#experience .timeline-item::after {
+  left: 0;
+  top: 6px;
+  width: 9px;
+  height: 9px;
+  border-width: 1px;
+}
+#experience .experience-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--logo-column);
+  column-gap: 22px;
+}
+#experience .experience-content { grid-area: 1 / 1; }
+#experience .institution-logo {
+  grid-area: 1 / 2;
+  place-self: center end;
+}
+#experience .sheffield-logo {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+#experience .experience-content p { margin: 0; }
+#experience .experience-content .exp-title {
+  margin-bottom: 2px;
+  font-size: 16px;
+  line-height: 1.42;
+}
+#experience .exp-detail { color: var(--record-detail); }
+#experience .experience-content .exp-period { margin-top: 2px; color: var(--record-date); }
+#experience a {
+  color: var(--record-link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, var(--luka-bg));
+  text-underline-offset: 3px;
+}
+@media (max-width: 600px) {
+  #experience { --logo-column: clamp(76px, 24vw, 116px); }
+  #experience .experience-item { column-gap: 10px; }
+}
