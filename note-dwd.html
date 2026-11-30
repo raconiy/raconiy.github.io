@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DWD: Separating Denoising from Pixel Prediction · Ezekiel Wang</title>
+  
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="favicon.svg" />
+  
+  
+  
+  
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=20260920e" />
+  <script>
+    (() => {
+      const saved = localStorage.getItem("theme");
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+    })();
+  </script>
+<link rel="stylesheet" href="notes.css?v=20261012e">
+</head>
+<body class="page-notes"><header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="index.html">Ezekiel Wang</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="publications.html">Publications</a>
+        <a href="news.html">News</a>
+        <a href="experience.html">Experience</a>
+        <a class="is-active" href="notes.html">Notes</a>
+        <a href="life.html">Life</a>
+        <a href="travel.html">Travel</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle theme">
+          <span class="theme-icon theme-icon-sun" aria-hidden="true">☀</span>
+          <span class="theme-icon theme-icon-moon" aria-hidden="true">☾</span>
+        </button>
+        <a class="nav-cta" href="assets/wangxiangbo_cv.pdf?v=20260821g" target="_blank" rel="noopener">CV</a>
+      </nav>
+    </div>
+  </header><main id="top" class="wrap"><div class="note-header"><a class="back" href="notes.html">← Notes</a><p class="meta">Paper Notes / Updated 2026-11-30</p><h1>DWD: Separating Denoising from Pixel Prediction</h1><p class="english">First submitted 2026-11-17 · Reading version: arXiv:2611.22287v2</p><p class="lede">DWD 不是把最终 latent 交给一个更小的 VAE，而是让 DiT 的末层特征直接生成像素。原去噪头继续控制采样轨迹，新像素头只负责最后输出。本文重点解释两种监督如何分工，以及视频细节改善和推理加速各自有什么证据。</p></div><aside class="brief" aria-label="At a Glance"><h2>At a Glance</h2><ol><li>任务：保留预训练 latent 扩散的生成行为，同时减少最终解码开销和细节闪烁。</li><li>机制：微调末端 Transformer 块，增加线性像素头；像素损失改善渲染，轨迹锚定约束原去噪行为。</li><li>证据：Wan 14B 的 warping error 从 1.52 降至 1.18（×10⁻³）；四步 1.3B 的延迟从 4.661 秒降至 2.757 秒，但并非所有质量指标提升。</li></ol></aside><details class="reading-toc" open><summary>Contents</summary><nav aria-label="Table of contents"><a href="#section-1">01 · Where the Pixel Bottleneck Appears</a><a href="#section-2">02 · Reading Figure 2</a><a href="#section-3">03 · Two Losses and Their Gradient Paths</a><a href="#section-4">04 · Video Evidence and Fair Comparisons</a><a href="#section-5">05 · Few-Step Generation and Actual Savings</a><a href="#section-6">06 · What This Adds to the Reading Series</a></nav></details><article class="prose"><section id="section-1"><p class="section-kind">Paper Notes</p><h2>01 · Where the Pixel Bottleneck Appears</h2><p>通常 latent 扩散先在低维空间去噪，再通过 VAE 解码器恢复像素。压缩表示有利于降低生成成本，但最终解码可能既耗时，又丢失细密结构。作者提出的问题是：DiT 已经计算出丰富的空间上下文，是否还需要先将其压回 latent，再由另一个非线性网络重新展开？</p><p>线性探针实验比较从末层隐藏 token 与去噪 latent 回归真实像素。前者保留更多细节，支持“可读取信息不同”的判断；但探针结果并不意味着原模型无需训练即可高质量输出像素。DWD 仍需微调部分主干和输出层。</p><p>这里的 decoder removal 是移除独立的 VAE 解码网络，不是消灭从特征到像素的映射。线性头承担读出，DiT 末端承担所需非线性计算；名称不能被理解为免费获得像素。</p><p class="source-line">Source: <a href="https://arxiv.org/html/2611.22287v2" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section id="section-2"><p class="section-kind">Paper Notes</p><h2>02 · Reading Figure 2</h2><figure class="paper-figure"><a href="dwd-figure2.png" target="_blank" rel="noopener"><img src="dwd-figure2.png" alt="Figure 2 · Separating denoising from final pixel prediction" loading="lazy"></a><figcaption><strong>Figure 2 · Separating denoising from final pixel prediction</strong><br>Hansheng Chen et al. · Original figure, unmodified · arXiv non-exclusive distribution license; copyright retained by the authors · <a href="https://arxiv.org/html/2611.22287v2#S3.F2" target="_blank" rel="noopener">Paper & Caption ↗</a></figcaption></figure><p>原图左侧是标准路径：带噪 latent 经 DiT 和去噪头更新，循环结束后由解码器输出图像。右侧保留蓝色去噪路径，在相同末层 token 上增加绿色像素路径。绿色头仅用于最后一次模型评估；它不是每一步都生成像素再编码回 latent。</p><p>对 token hᵢ，像素头输出 W hᵢ+b，再按网格位置重组成图像或视频。Wan 的常规 token 对应 4×16×16×3 个像素值；第一个 latent 帧只对应一帧 RGB，因此使用单独的 1×16×16 头。该实现细节避免把首帧也误扩为四帧。</p><p>最后读出时 t 小但不为零：Wan 14B 使用时间平移后的 t=0.3，对应平移前约 0.058。最后一步只使用条件输入，不再做 CFG 双次评估，因为它负责输出像素而非继续推进轨迹。DWD 因而不是一个可以随意接在任意干净 latent 后面的通用解码器。</p><pre class="equation">h = DiT(z_t, t, c)
+u = H_denoise(h)              → sampling updates
+x̂ = Unpatchify(W h + b)       → final-step pixels</pre><p class="source-line">Source: <a href="https://arxiv.org/html/2611.22287v2" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section id="section-3"><p class="section-kind">Paper Notes</p><h2>03 · Two Losses and Their Gradient Paths</h2><p>像素监督使用真实数据，经编码、加噪后输入模型；像素头预测清晰输出，以 L1、LPIPS 和后期开启的对抗损失训练。像素损失主要采样较低噪声，匹配最终读出的工作范围。轨迹锚定则在较广噪声范围内，让新去噪头的速度预测接近冻结原模型对相同输入的预测。</p><p>两种损失分别反向传播，累积梯度后进行一次参数更新。像素梯度进入新头和可训练末端块；锚定梯度进入原去噪头和同一组末端块，冻结前缀与冻结参考不更新。两头分离不等于主干完全隔离，锚定项正是限制共享末端为像素质量而改变采样行为。</p><p>Wan 14B 微调最后 8/40 个块、两个头、最后调制层及复制的时间嵌入 MLP；训练 40k 次，锚定权重为 5，估计约 4,300 H100 GPU 小时。数据为 DataVerse 视频，按 360p、480p、720p 与不同长度分桶，只选择至少 720p 的源片以保证监督清晰。只改末端仍有实际训练成本。</p><p>对抗训练在后期开启，视频判别器除逐帧特征外增加时间卷积。论文的监督不是简单复制原 VAE 输出；但在少步自蒸馏和 MiniMax-H3 附录变体中，目标构造不同，应分别阅读。</p><pre class="equation">L = L_pixel + λ L_trajectory
+L_pixel = L1(x̂,x) + LPIPS(x̂,x) + L_adv(x̂)
+L_trajectory = E ||u_adapted(z_t,t,c) − u_frozen(z_t,t,c)||²</pre><p class="source-line">Source: <a href="https://arxiv.org/html/2611.22287v2" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section id="section-4"><p class="section-kind">Paper Notes</p><h2>04 · Video Evidence and Fair Comparisons</h2><p>主视频实验使用 Wan2.1 T2V 14B，生成 81 帧、832×480 视频。Warping error 先用 RAFT 对相邻帧做光流对齐，以前后向一致性掩蔽遮挡及运动边界，再计算有效像素的 RGB 平方误差。它比未对齐的帧差更针对随时间变化的细节失真，但仍受光流估计影响，并非物理正确性的测量。</p><p>BF16 下，原模型、DWD、微调 VAE 解码器的误差分别为 1.52、1.18、1.39（×10⁻³）。按表内四舍五入数字，DWD 相对下降约 22.4%，原文概括为约 23%。微调解码器对照使用相同数据和像素损失，支持收益不只是新增数据造成；但它仅训练 2k 次，DWD 训练 40k 次，不能称为训练步数严格匹配的消融。</p><p>质量也有取舍：Dynamic Degree 从 0.736 降至 0.711，Imaging Quality 从 0.677 降至 0.671，HPSv3 从 9.06 变为 9.04。作者视觉观察认为运动没有明显减少，但指标仍应如实保留。FP8 W8A8 配合 SageAttention2 时，误差为 1.69→1.20，支持该设置下的稳定性改善，不能推广为所有量化配置都成立。</p><p>ImageNet 中 AnisoFlow 的 FID 1.55→1.43 是图像证据，用于支持独立像素头设计，不是视频 FID。共享单头消融的 FID 为 1.71，说明把像素损失直接加到去噪输出上并不能复制双头收益。</p><p class="source-line">Source: <a href="https://arxiv.org/html/2611.22287v2" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section id="section-5"><p class="section-kind">Paper Notes</p><h2>05 · Few-Step Generation and Actual Savings</h2><p>四步 Wan 1.3B 变体保留原采样时间点，微调末 8/30 个块。其 warping error 为 2.84→2.07（×10⁻³），但 Imaging Quality 为 0.669→0.648，HPSv2.1 为 0.265→0.258。附录的自蒸馏版本将运动程度维持在 0.822，接近基线 0.825，同时误差降到 2.45；这些结果说明少步末端读出的监督配对仍有困难。</p><p>作者解释，步数很少时最后一步还需决定较多内容，用某个真实视频作唯一像素目标可能存在歧义。自蒸馏变体先用参考模型走完原采样，再重新加少量噪声，由已训练的小时间 DWD 给出目标。它改善部分权衡，而不是一个所有指标都更好的最终版本。</p><p>附录端到端测试中，四步 Wan 1.3B 在 81 帧 480×832、eager mode 下，从 4.661 秒降至 2.757 秒，峰值显存从 19.22 GB 降至 16.15 GB。这里约 1.69 倍是整段生成的加速，不能当作交互响应频率；也不能直接与 FastFrames 的单次 AR 响应毫秒数比较。</p><p class="source-line">Source: <a href="https://arxiv.org/html/2611.22287v2" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section id="section-6"><p class="section-kind">Paper Notes</p><h2>06 · What This Adds to the Reading Series</h2><p>与 PP-CFG、AR FlowMap 相比，DWD 不主要修改控制信号或蒸馏轨迹目标，而是拆开“推进采样”和“渲染像素”两种职责。前两篇问少步学生学到了什么；这篇追问已经学到的隐藏特征是否被输出接口浪费。</p><p>与 FastFrames 的区别更具体：DWD 微调末端 DiT，让简单线性头足够表达像素；FastFrames 冻结既有 DiT，增加三个低分辨率因果 ConvNeXt 块。一个线性头成功、另一个线性基线模糊，并不矛盾，因为可训练容量和监督目标不同。</p><p>当前证据主要覆盖每 token 16×16 的空间读出。MiniMax-H3 的 32×32 空间块及最多四帧输出需要更高维读出，作者仅给出带 refiner 的初步结果，没有证明线性头普遍足够。项目页仍标记代码 coming soon；本文没有声称已复现训练。</p><p class="source-line">Source: <a href="https://arxiv.org/html/2611.22287v2" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section class="qa"><p class="section-kind">Discussion</p><h2>Reading Questions</h2><details><summary>Does DWD turn the whole model into pixel diffusion?</summary><p>没有。latent 仍用于采样，原去噪头继续推进状态；改变的是最后从隐藏特征读取像素的接口。</p></details><details><summary>Why keep a trajectory loss?</summary><p>两种头共享末端 Transformer。像素感知监督可能改变共享特征，锚定冻结参考速度用于限制这种改变；它是软约束，不是数学上严格保持每条轨迹。</p></details><details><summary>Does lower warping error prove better motion?</summary><p>不能。它测运动补偿后的残差，还需同时看运动程度、画质与动态场景。文中部分运动和成像指标确实下降。</p></details></section><section><h2>References</h2><ol class="sources"><li><a href="https://arxiv.org/html/2611.22287v2" target="_blank" rel="noopener">Full Paper and Appendix ↗</a></li><li><a href="https://arxiv.org/abs/2611.22287" target="_blank" rel="noopener">Submission History ↗</a></li><li><a href="https://hanshengchen.com/dwd/" target="_blank" rel="noopener">Official Project ↗</a></li><li><a href="note-fastframes.html" target="_blank" rel="noopener">FastFrames · Companion Note ↗</a></li></ol><p class="small">One original figure is reproduced for focused scholarly commentary. The arXiv distribution license does not grant a general reuse license. Numerical results are reported by the authors; no local model reproduction was performed.</p><p class="small">Verified on 2026-11-30. Paper results refer to the linked versions. Paper metadata, official project pages, and source figures were checked on this date.</p></section><section class="related"><h2>Related Notes</h2><div class="reading-path"><a href="note-mass-forcing.html"><span>01</span> Mass Forcing</a><a href="note-learning-to-memorize.html"><span>02</span> Learning-to-Memorize</a><a href="note-pp-cfg.html"><span>96</span> PP-CFG</a><a href="note-ar-flowmap.html"><span>97</span> AR FlowMap</a><a href="note-dwd.html"><span>98</span> DWD</a><a href="note-fastframes.html"><span>99</span> FastFrames</a></div></section></article></main>  <footer class="wrap site-footer">
+    <p>© <span id="y"></span> Ezekiel Wang · raconiy.github.io</p>
+  </footer>
+
+  <a class="to-top" href="#top" aria-label="Back to top">↑</a>
+  <script src="js/main.js?v=20260920e"></script>
+</body>
+</html>
