@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Causal Dioramas: Editing Concepts While Preserving the Rest · Ezekiel Wang</title>
+  
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="favicon.svg" />
+  
+  
+  
+  
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=20260920e" />
+  <script>
+    (() => {
+      const saved = localStorage.getItem("theme");
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+    })();
+  </script>
+<link rel="stylesheet" href="notes.css?v=20261012e">
+</head>
+<body class="page-notes"><header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="index.html">Ezekiel Wang</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="publications.html">Publications</a>
+        <a href="news.html">News</a>
+        <a href="experience.html">Experience</a>
+        <a class="is-active" href="notes.html">Notes</a>
+        <a href="life.html">Life</a>
+        <a href="travel.html">Travel</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle theme">
+          <span class="theme-icon theme-icon-sun" aria-hidden="true">☀</span>
+          <span class="theme-icon theme-icon-moon" aria-hidden="true">☾</span>
+        </button>
+        <a class="nav-cta" href="assets/wangxiangbo_cv.pdf?v=20260821g" target="_blank" rel="noopener">CV</a>
+      </nav>
+    </div>
+  </header><main id="top" class="wrap"><div class="note-header"><a class="back" href="notes.html">← Notes</a><p class="meta">Paper Notes / Updated 2026-12-02</p><h1>Causal Dioramas: Editing Concepts While Preserving the Rest</h1><p class="english">First submitted 2026-11-17 · Reading version: arXiv:2611.28098v1</p><p class="lede">视频编辑的困难不只是让指定变化发生，还包括让其余内容不变。Causal Dioramas 用显式概念图组织对象、交互和相机，将编辑落实为图上的局部干预，再用代理渲染与恢复的采样残差约束视频生成。最值得看的证据是相同生成器下的非编辑内容保持，而不是跨模型榜单。</p></div><aside class="brief" aria-label="At a Glance"><h2>At a Glance</h2><ol><li>任务：同时处理文本生成、生成视频的修订和真实视频编辑，并区分“改对了”与“其余没变”。</li><li>机制：概念图确定改动范围，connector 输出几何和语义条件；真实视频另外通过反演恢复逐步采样残差。</li><li>证据：真实视频编辑中，去掉概念图的 UAS 为 78.0、SEM 为 55.5；完整方法为 79.8、93.5。主要差异在保持非编辑内容。</li></ol></aside><details class="reading-toc" open><summary>Contents</summary><nav aria-label="Table of contents"><a href="#section-1">01 · Controllability Has Two Requirements</a><a href="#section-2">02 · Reading Figure 3</a><a href="#section-3">03 · From Real Video to an Editable State</a><a href="#section-4">04 · The Most Informative Comparisons</a><a href="#section-5">05 · Benchmark and Runtime Boundaries</a><a href="#section-6">06 · What the Representation Contributes</a></nav></details><article class="prose"><section id="section-1"><p class="section-kind">Paper Notes</p><h2>01 · Controllability Has Two Requirements</h2><p>给定一段视频和编辑指令，模型需要改变指定属性，同时保持无关对象、背景和时间结构。重新改写文本再用同一个随机种子生成，并不能保证第二件事：文本条件在网络中影响大量位置，同一个噪声也会产生不同的整体构图。论文 Figure 2 用只替换一个年份词的例子展示这种连带变化。</p><p>作者把任务分为三种：从文本构建初始场景；修改自己生成的视频；修改外部真实视频。第二种已经知道概念图和初始噪声，第三种需要额外推断。这一信息条件差异影响比较公平性，不能将生成视频修订的结果直接解释为任意真实视频编辑能力。</p><p>这里的 causal 主要指把变量及其依赖显式组织后进行 intervention。依赖由 agent 建议，并非从真实世界观测中识别出经过验证的因果规律。该表示提供可操作的控制接口，不等价于一个已学会物理因果关系的世界模型。</p><p class="source-line">Source: <a href="https://arxiv.org/html/2611.28098v1" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section id="section-2"><p class="section-kind">Paper Notes</p><h2>02 · Reading Figure 3</h2><figure class="paper-figure"><a href="causal-dioramas-figure3.png" target="_blank" rel="noopener"><img src="causal-dioramas-figure3.png" alt="Figure 3 · Concept intervention and conditional video generation" loading="lazy"></a><figcaption><strong>Figure 3 · Concept intervention and conditional video generation</strong><br>Yifan Shen et al. · Original figure, unmodified · arXiv non-exclusive distribution license; copyright retained by the authors · <a href="https://arxiv.org/html/2611.28098v1#S3.F3" target="_blank" rel="noopener">Paper & Caption ↗</a></figcaption></figure><p>原图展示红衣球员传球给蓝衣球员、蓝衣球员投篮的源视频。指令要求红衣球员直接投篮。图中没有简单地替换一句 caption，而是把“红传蓝”改为“红投篮”，删除因此不再成立的“蓝接球”和“蓝投篮”，保留球进篮筐以及仍适用的实体与场景属性。这个例子解释了为什么局部编辑也必须处理依赖。</p><p>概念变量包括实体、交互、相机、背景、风格和文本。实体保存类型、外观描述、尺度、轨迹和参考图；交互记录参与者、时间段和事件；依赖边记录源变量、目标变量与理由。实体和交互可有多个，相机等全局变量各有一份。它不是只按类别标签控制视频，也不是从像素中自动得到精确网格。</p><p>connector 将图转成三类生成条件：代理深度与语义图、模板化 caption、首帧。代理图用粗几何明确位置、遮挡和运动；参考图补充外观；caption 描述代理难以表达的细节。原图右侧显示，修改交互会改变代理序列和 caption，但首帧在适用时可以复用。</p><p>实现使用 Claude Opus 5.5 规划、Qwen-Image 2.1 生成参考图，视频端为 MiniMax H3 Ref2VA 配合 Code World Model 的 LoRA。论文贡献主要是组织这些条件和干预流程；不能将它描述为新训练了一个端到端因果视频基础模型。</p><p class="source-line">Source: <a href="https://arxiv.org/html/2611.28098v1" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section id="section-3"><p class="section-kind">Paper Notes</p><h2>03 · From Real Video to an Editable State</h2><p>真实视频没有现成概念图。系统先检测和分割对象，估计深度，并从实体之外的特征点估计相机运动；agent 再让代理场景拟合这些感知结果。实现采用 Grounding DINO、SAM 2.1、Depth Anything V2，并用背景光流与深度辅助求解相机。对象参考图来自源视频，因此不是每次编辑都重新随机生成身份。</p><p>这一步称为 abduction：为观测寻找一份可以解释它的内部状态。但检测、深度与代理拟合都有误差，粗代理无法忠实表达所有形变。图本身保存结构，反演则保存结构条件未完全解释的生成细节；两者职责不同。</p><p>论文为 rectified flow 构造一条由源 latent z 和噪声 ε 定义的路径 zᵢ=(1−σᵢ)z+σᵢε。每步残差 oᵢ补偿模型速度预测和该路径实际增量的差异。编辑时更换条件 c 为 c′，仍使用原来的 ε 和逐步残差。这不是只保存一个 seed，而是保存了整条路径上的校正信息。</p><p>若 c′=c，从同一初始状态出发，递推可逐步回到预设源 latent 路径。这是代数构造在 latent 空间的性质；VAE 编解码仍可能损失 RGB 细节。更换条件后也没有“所有无关像素严格不变”的定理，保持程度仍要实验检验。</p><pre class="equation">Δσᵢ = σᵢ₊₁ − σᵢ
+oᵢ = zᵢ₊₁ − zᵢ − Δσᵢ vθ(zᵢ, σᵢ, c)
+z′₀ = ε
+z′ᵢ₊₁ = z′ᵢ + Δσᵢ vθ(z′ᵢ, σᵢ, c′) + oᵢ</pre><p class="source-line">Source: <a href="https://arxiv.org/html/2611.28098v1" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section id="section-4"><p class="section-kind">Paper Notes</p><h2>04 · The Most Informative Comparisons</h2><p>T2V-CompBench 评估七类组合能力，分数越高越好。在同一 MiniMax H3 上，原始生成平均 0.500，AVG 为 0.644，CWM 为 0.662，本文为 0.726。CWM 对照复用相同组件但没有 Diorama，因此比不同基础模型的榜单更接近“表示组织是否有用”的问题。不过空间关系上 CWM 为 0.783，本文为 0.777；不是每个维度都胜出。</p><p>CoVEBench 的 UAS 要求指令既被执行又显得自然，SEM 衡量未提及内容的保持，两者越高越好。真实编辑中，去掉 Diorama、保留其他流程并改写文本的变体为 UAS 78.0、SEM 55.5；完整方法为 79.8、93.5。这里 38.0 点的 SEM 差异远大于 1.8 点的 UAS 差异，支持概念分解主要帮助限制连带改动。</p><p>附录 A4 的因果组件消融更具体：去掉依赖边，UAS 从 79.8 降到 68.9，而 SEM 仍为 93.6；去掉反演改用新噪声，UAS 为 73.2、SEM 为 88.9。这说明保持不变本身不够，正确传播必要变化和保留源内容是两个不同要求。</p><p>在同时要求 UAS=100、SEM≥90 的严格成功条件下，完整方法成功率 47.6%，无 Diorama 为 8.5%。这比只看两个均值更有解释力：平均执行分接近，并不意味着同一条视频能同时做到执行成功与内容保持。</p><p class="source-line">Source: <a href="https://arxiv.org/html/2611.28098v1" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section id="section-5"><p class="section-kind">Paper Notes</p><h2>05 · Benchmark and Runtime Boundaries</h2><p>跨商业模型比较必须使用共同视频。附录 A5 中，与 Kling 3.0 Omni 共同子集上，本文 UAS 80.06 对 53.30，但 SEM 93.18 低于 95.72；与 Seedance 2.0 共同子集上，UAS 79.17 对 59.62，SEM 92.46 低于 95.14。结果体现执行与保持之间的权衡，不能概括成全面超越。</p><p>OpenVE-Bench 的综合分为 4.00，对照 Bernini 为 3.96，部分基线来自已发表结果，且个别商业结果的评审模型未注明。CoVEBench 主要使用 Qwen3.5-122B-A10B 判定编辑表现，质量另有评估器；这些仍是自动评价，不能替代逐帧物理验证。作者还做了 42 人、420 次比较的用户研究，为感知偏好提供补充证据。</p><p>代价也并不小。实现使用八张 H20，124 帧生成约 190 秒；代理规划和参考图另有开销。真实编辑包含反演与采样，每次各 20 步。按每 megapixel-frame 的 GPU 时间计，完整流程 55.5 秒，直接 MiniMax 编辑为 23.8 秒。比某些编辑器快，不代表比基础生成器便宜。</p><p class="source-line">Source: <a href="https://arxiv.org/html/2611.28098v1" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section id="section-6"><p class="section-kind">Paper Notes</p><h2>06 · What the Representation Contributes</h2><p>这篇工作最值得保留的设计是将可控变量、依赖关系、未解释的外观细节分别安置：图管理改什么，connector 约束空间和时序，反演残差帮助保持源内容。这比把全部意图堆进一个长 prompt 更容易定位错误。</p><p>与 Video-Coder 相比，Diorama 主要关心如何编辑已有内容及限制连带变化；Video-Coder 主要关心如何训练 agent 写出能帮助最终生成的程序。两者都把抽象语言转换为显式中间状态，但只有后者在本文讨论的方案中以最终视频奖励训练编码策略。</p><p>对此前重建与 memory 方向的启发是：结构化语义有价值的证据应落在实际操作上，而不只是最终可视化。这里可以检查哪些变量被改、哪些保持，以及同条件消融的代价。迁移到流式重建时仍须建立几何观测支持，不能把生成中的代理场景当作真实地图或直接声称改善几何。</p><p class="source-line">Source: <a href="https://arxiv.org/html/2611.28098v1" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section class="qa"><p class="section-kind">Discussion</p><h2>Reading Questions</h2><details><summary>Why is reusing the random seed insufficient?</summary><p>相同噪声只固定随机起点；修改文本条件仍会全局改变速度场。Diorama 额外约束改动范围，真实视频反演还复用逐步校正残差。</p></details><details><summary>Does the method discover physical causality?</summary><p>没有这样的证据。图及依赖由 agent 构建并用于可控干预；实验验证编辑效果，并未证明因果可识别性或物理规律被学出。</p></details><details><summary>Which result best isolates the graph?</summary><p>同一生成器的无 Diorama 对照：真实编辑的 UAS 78.0→79.8，SEM 55.5→93.5。它主要支持保持非编辑内容，而非所有质量维度都提高。</p></details><details><summary>Is reconstruction exact?</summary><p>不改条件时校正残差使预设 latent 路径可恢复；这不等于 VAE 解码后的 RGB 完全一致，更不保证编辑后无关像素绝对固定。</p></details></section><section><h2>References</h2><ol class="sources"><li><a href="https://arxiv.org/html/2611.28098v1" target="_blank" rel="noopener">Full Paper and Appendix ↗</a></li><li><a href="https://arxiv.org/abs/2611.28098" target="_blank" rel="noopener">Submission History ↗</a></li><li><a href="note-video-coder.html" target="_blank" rel="noopener">Video-Coder · Companion Note ↗</a></li></ol><p class="small">One original figure is reproduced for focused scholarly commentary. Numerical results are reported by the authors; no local model reproduction was performed. The arXiv distribution license does not grant a general reuse license.</p><p class="small">Verified on 2026-12-02. Paper results refer to the linked versions. Paper metadata, official project pages, and source figures were checked on this date.</p></section><section class="related"><h2>Related Notes</h2><div class="reading-path"><a href="note-mass-forcing.html"><span>01</span> Mass Forcing</a><a href="note-learning-to-memorize.html"><span>02</span> Learning-to-Memorize</a><a href="note-pp-cfg.html"><span>96</span> PP-CFG</a><a href="note-ar-flowmap.html"><span>97</span> AR FlowMap</a><a href="note-dwd.html"><span>98</span> DWD</a><a href="note-fastframes.html"><span>99</span> FastFrames</a><a href="note-causal-dioramas.html"><span>100</span> Causal Dioramas</a><a href="note-video-coder.html"><span>101</span> Video-Coder</a></div></section></article></main>  <footer class="wrap site-footer">
+    <p>© <span id="y"></span> Ezekiel Wang · raconiy.github.io</p>
+  </footer>
+
+  <a class="to-top" href="#top" aria-label="Back to top">↑</a>
+  <script src="js/main.js?v=20260920e"></script>
+</body>
+</html>
