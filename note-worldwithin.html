@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WorldWithin: Native 3D Scene Generation in World Space with Video Diffusion Priors · Ezekiel Wang</title>
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="favicon.svg" />
+
+
+
+
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=20260920e" />
+  <script>
+    (() => {
+      const saved = localStorage.getItem("theme");
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+    })();
+  </script>
+<link rel="stylesheet" href="notes.css?v=20261012e">
+</head>
+<body class="page-notes"><header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="index.html">Ezekiel Wang</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="publications.html">Publications</a>
+        <a href="news.html">News</a>
+        <a href="experience.html">Experience</a>
+        <a class="is-active" href="notes.html">Notes</a>
+        <a href="life.html">Life</a>
+        <a href="travel.html">Travel</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle theme">
+          <span class="theme-icon theme-icon-sun" aria-hidden="true">☀</span>
+          <span class="theme-icon theme-icon-moon" aria-hidden="true">☾</span>
+        </button>
+        <a class="nav-cta" href="assets/wangxiangbo_cv.pdf?v=20260821g" target="_blank" rel="noopener">CV</a>
+      </nav>
+    </div>
+  </header><main id="top" class="wrap"><div class="note-header"><a class="back" href="notes.html">← Notes</a><p class="meta">Paper Notes / Updated 2026-12-29</p><h1>WorldWithin: Native 3D Scene Generation in World Space with Video Diffusion Priors</h1><p class="english">First submitted 2026-12-10 UTC · Reading version: arXiv:2612.16406v1</p><p class="lede">从提示词生成一段运镜视频后，若要改走另一条路线，哪些信息能复用？WorldWithin 在视频扩散网络中加入可解码为三维高斯的场景寄存器，让多个机位读取同一份场景。作者在匹配相机下测到更高的跨视角一致性，同时观察到部分单帧质量指标下降。</p></div><aside class="brief" aria-label="At a Glance"><h2>At a Glance</h2><ol><li>从提示词生成一段运镜视频后，若要改走另一条路线，哪些信息能复用？</li><li>WorldWithin 在视频扩散网络中加入可解码为三维高斯的场景寄存器，让多个机位读取同一份场景。</li><li>作者在匹配相机下测到更高的跨视角一致性，同时观察到部分单帧质量指标下降。</li></ol></aside><details class="reading-toc" open><summary>Contents</summary><nav aria-label="Table of contents"><a href="#section-1">01 · A Scene That Can Be Queried</a><a href="#section-2">02 · Following the Scene Registers</a><a href="#section-3">03 · Why Initialize Local Coordinates</a><a href="#section-4">04 · From Supervision to Distillation</a><a href="#section-5">05 · Scores Under Matched Cameras</a><a href="#section-6">06 · Revisiting an Unseen Surface</a></nav></details><article class="prose"><section id="section-1"><p class="section-kind">Paper Notes</p><h2>01 · A Scene That Can Be Queried</h2><p>给定文字和一组生成相机，可选地再提供参考图，模型输出一组可渲染的三维高斯。每个高斯由中心、方向、三个方向的尺度、不透明度和外观参数描述。渲染器把它们投到查询相机的平面上，按可见性组合像素。</p><p>下式中 S 是生成完成后的一份静态场景，P 是查询相机，R 为可微渲染器。切换查询相机只改变投影。这个约束允许比较同一物体从另一侧看时是否仍在原处。若物体自身随时间变形，固定的 S 就缺少描述这一变化的自由度。</p><pre class="equation">Î(q) = R(S, P(q))</pre><p class="source-line">Source: <a href="https://arxiv.org/html/2612.16406v1" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section id="section-2"><p class="section-kind">Paper Notes</p><h2>02 · Following the Scene Registers</h2><p>打开原文 Figure 2，先沿视频路径读。相机和文字条件进入视频扩散网络，视频 token 在多层注意力中交换各个视角的信息。作者为每个经过分块的视频 token 配置一个可学习的场景位置，称为 register。它接收视频计算中逐层形成的特征。</p><p>式 2 给出了掩码的方向。视频状态 X 依赖自身和输入条件，场景状态 Z 可以同时读取 X 与 Z。同层的场景标记能共享其他视角的证据。这个非对称结构保留了直接生成视频的路径。共享参数仍能在训练时接收来自渲染目标的梯度。</p><p>场景解码器将每个寄存器映射到一个局部坐标系以及一组高斯。将各组变换到共同世界坐标后，任意查询相机都可读取同一集合。原图右侧的直接视频和多视角渲染因此提供了两种可比较的画面。</p><pre class="equation">X′ = F_video(X, c)
+Z′ = F_scene(X, Z, c)</pre><p class="source-line">Source: <a href="https://arxiv.org/html/2612.16406v1#Sx3.F2" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section id="section-3"><p class="section-kind">Paper Notes</p><h2>03 · Why Initialize Local Coordinates</h2><p>若只知道渲染颜色错了，很难从一开始就判定哪个高斯该移到哪里。第一个训练阶段为源视角的图像块分配寄存器，用固定初始深度 1 反投影图块内的采样点。每块安排 12 × 12 个槽位，形成随相机对齐的局部初始结构。</p><p>式 3 中 cᵢ 表示局部中心，qᵢ 是描述旋转的四元数，sᵢ 控制局部尺度，Δxᵢⱼ 是第 j 个高斯在第 i 个局部坐标系中的偏移。将偏移缩放并旋转，最后加上中心，就得到可供所有视角访问的世界位置。</p><p>教学例子中，若两点具有同样的局部偏移，改变局部中心会让两个点一起移动。这个参数化允许模型先调节整块表面，再用单点偏移处理边缘。初始化深度只是训练起点，不能直接解释为一米。</p><pre class="equation">xᵢⱼ = cᵢ + R(qᵢ)(sᵢ Δxᵢⱼ)</pre><p class="source-line">Source: <a href="https://arxiv.org/html/2612.16406v1" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section id="section-4"><p class="section-kind">Paper Notes</p><h2>04 · From Supervision to Distillation</h2><p>第二阶段移除高斯参数的直接目标。从同一场景采样源视角和新视角，分别渲染并对齐真实画面。训练先用低频重建建立覆盖，再加入细节和感知项。伪深度经过场景内中位数归一化，只为近处部分提供弱形状约束，因此绝对尺度仍需额外证据。</p><p>蒸馏阶段有三种可送入打分网络的输入，即直接生成的视频潜变量、源视角渲染的编码、新视角渲染的编码。每次选取一种加噪，比较冻结视频教师与学习中的生成分布估计器所预测的速度。式 13 对目标停止梯度，学生沿目标给出的方向更新。</p><p>下式中 x 是被选中的样本，σ 是该噪声水平对应的系数，sg 表示对括号内结果停止反向传播。源视角还具有配对的直接视频，可以额外约束两条路径的潜变量一致性。推理采用四步生成，再渲染指定机位，教师只参与训练。</p><pre class="equation">target = sg[x − σ(v_real − v_fake)]</pre><p class="source-line">Source: <a href="https://arxiv.org/html/2612.16406v1" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section id="section-5"><p class="section-kind">Paper Notes</p><h2>05 · Scores Under Matched Cameras</h2><p>正文表 1 在 RealEstate10K 与 DL3DV 各取 200 个场景，按匹配的相机路径比较文本生成。WorldScore 的光度一致性与三维一致性均越高越好。RE10K 上 WorldWithin 为 0.80 和 0.89，FlashWorld 为 0.49 和 0.82。DL3DV 上两项分别为 0.46、0.84 与 0.39、0.79。</p><p>单帧质量给出另一种排序。DL3DV 上 Q-Align IQA 从 FlashWorld 的 3.69 变为 2.90，CLIP IQA+ 从 0.63 变为 0.52，两项都以高为优。相机重访时能看到相似的表面，也可能每次都看到同样模糊的纹理。</p><p>作者报告约 38 万个高斯，单张 A800 80GB、批量一时约 3 秒，计入四步生成与渲染，排除加载、文本编码和指标计算。表 2 的 Common200 另用百分制。该表 WorldWithin 内容对齐为 51.50，FlashWorld 为 57.57。引用时需要保留表号与任务。</p><p class="source-line">Source: <a href="https://arxiv.org/html/2612.16406v1" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section id="section-6"><p class="section-kind">Paper Notes</p><h2>06 · Revisiting an Unseen Surface</h2><p>VideoSRC 让首帧的静态区域随相机投影，WorldWithin 让每次渲染都访问同一组世界坐标。两篇在初始画面看不到的区域都依赖生成先验。后者一旦把侧墙上的窗户写成了高斯，即使它与真实建筑有偏差，后续视角也可能持续看见它。</p><p>我的解读是，可以将沿原路线重访和离开原路线的新视角分别评分。前者检验重复读取，后者更敏感于没有被源相机覆盖的部分。论文的文本生成设置允许存在多种合理建筑，若要把结论扩展到实景测绘，还需固定真实观测并测量对应表面的几何误差。</p><p class="source-line">Source: <a href="https://arxiv.org/html/2612.16406v1" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section class="qa"><p class="section-kind">Discussion</p><h2>Reading Questions</h2><details><summary>What stays fixed across views?</summary><p>解码后的高斯集合由所有查询相机共享。</p></details><details><summary>Why can the two outputs be compared?</summary><p>源机位的直接视频与渲染画面有相同相机条件，渲染后编码到相同潜空间即可计算配对损失。</p></details><details><summary>What does the three-second figure include?</summary><p>论文计时包含四步场景生成和高斯渲染，文本编码与加载另计。</p></details></section><section><h2>References</h2><ol class="sources"><li><a href="https://arxiv.org/html/2612.16406v1#Sx3.F2" target="_blank" rel="noopener">Original Figure 2 and Caption ↗</a></li><li><a href="https://arxiv.org/html/2612.16406v1" target="_blank" rel="noopener">Full Paper and Supplement ↗</a></li><li><a href="https://arxiv.org/abs/2612.16406" target="_blank" rel="noopener">Submission History and License ↗</a></li></ol><p class="small">Zeyi Zheng et al. · arXiv:2612.16406v1 · arXiv perpetual non-exclusive license · See original Figure 2 at source</p><p class="small">Verified on 2026-12-29. Paper results refer to the linked versions. Repository references were checked on this date.</p></section></article></main>  <footer class="wrap site-footer">
+    <p>© <span id="y"></span> Ezekiel Wang · raconiy.github.io</p>
+  </footer>
+
+  <a class="to-top" href="#top" aria-label="Back to top">↑</a>
+  <script src="js/main.js?v=20260920e"></script>
+</body>
+</html>
