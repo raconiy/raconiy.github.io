@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PersistentMem: Continual 3D Memory for Long-Horizon Video World Models · Ezekiel Wang</title>
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="favicon.svg" />
+
+
+
+
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=20260920e" />
+  <script>
+    (() => {
+      const saved = localStorage.getItem("theme");
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+    })();
+  </script>
+<link rel="stylesheet" href="notes.css?v=20261012e">
+</head>
+<body class="page-notes"><header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="index.html">Ezekiel Wang</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="publications.html">Publications</a>
+        <a href="news.html">News</a>
+        <a href="experience.html">Experience</a>
+        <a class="is-active" href="notes.html">Notes</a>
+        <a href="life.html">Life</a>
+        <a href="travel.html">Travel</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle theme">
+          <span class="theme-icon theme-icon-sun" aria-hidden="true">☀</span>
+          <span class="theme-icon theme-icon-moon" aria-hidden="true">☾</span>
+        </button>
+        <a class="nav-cta" href="assets/wangxiangbo_cv.pdf?v=20260821g" target="_blank" rel="noopener">CV</a>
+      </nav>
+    </div>
+  </header><main id="top" class="wrap"><div class="note-header"><a class="back" href="notes.html">← Notes</a><p class="meta">Paper Notes / Updated 2026-12-31</p><h1>PersistentMem: Continual 3D Memory for Long-Horizon Video World Models</h1><p class="english">First submitted 2026-12-10 UTC · Reading version: arXiv:2612.16990v1</p><p class="lede">相机离开一处场景再返回时，生成器需要找回原有空间布局。PersistentMem 保存通过几何检验的关键帧，按下一段相机路径选择参考画面。在论文的短程回访子集上，平均 PSNR 为 18.33 dB，综合场景生成得分则低于 AlayaWorld。</p></div><aside class="brief" aria-label="At a Glance"><h2>At a Glance</h2><ol><li>相机离开一处场景再返回时，生成器需要找回原有空间布局。</li><li>PersistentMem 保存通过几何检验的关键帧，按下一段相机路径选择参考画面。</li><li>在论文的短程回访子集上，平均 PSNR 为 18.33 dB，综合场景生成得分则低于 AlayaWorld。</li></ol></aside><details class="reading-toc" open><summary>Contents</summary><nav aria-label="Table of contents"><a href="#section-1">01 · A Return After a Detour</a><a href="#section-2">02 · A Round Trip Through Figure 2</a><a href="#section-3">03 · Counting New Coverage</a><a href="#section-4">04 · Training Against Generated History</a><a href="#section-5">05 · Revisit Accuracy and Overall Quality</a><a href="#section-6">06 · What Belongs in a Map</a></nav></details><article class="prose"><section id="section-1"><p class="section-kind">Paper Notes</p><h2>01 · A Return After a Detour</h2><p>从一张图出发，用户给出未来相机路径，系统逐段生成沿途画面。假设镜头穿过庭院，转入侧廊，再回到庭院入口。最新几帧能说明走廊如何延伸，几秒前的庭院全貌才包含入口两侧的窗户数量。回访时需要把旧观测换算到即将到达的机位。</p><p>RGB-D 关键帧保存颜色与每个像素的深度。利用相机内参可以把像素沿视线抬升为三维点，再用位姿把点放到共同坐标中。作者保留每次观测的出处，方便后续按视角选择。</p><p class="source-line">Source: <a href="https://arxiv.org/html/2612.16990v1" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section id="section-2"><p class="section-kind">Paper Notes</p><h2>02 · A Round Trip Through Figure 2</h2><p>沿原文 Figure 2 的写入路径，预训练的 MapAnything 从生成画面估计深度与置信度。上一段末尾的位姿与当前相对运动相乘，为新相机提供初值。系统通过新帧和历史参考之间的多视图特征对应校正配准，另留一部分匹配检查对齐效果。</p><p>每个通过检验的条目保存图像、深度、置信度、对齐后的位姿、深度尺度和片段与帧编号。共享稀疏八叉树负责索引空间位置。它把一个立方体递归分成八块，因此可以整块排除远离相机视野的历史。</p><p>下一段的相机路径决定哪些区域可能可见。系统选取能补充覆盖的记录，沿路径渲染参考帧，由冻结的自编码器压成潜变量。生成器还读取上一段尾部、近期历史和起始帧。新片段采样结束后再次执行几何校验。</p><p class="source-line">Source: <a href="https://arxiv.org/html/2612.16990v1#S3.F2" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section id="section-3"><p class="section-kind">Paper Notes</p><h2>03 · Counting New Coverage</h2><p>图像重叠能产生大量重复点。论文式 10 将不同层级的候选统一到相同的体素分辨率。下式是简写，A 是目标视锥内的活跃体素，C 是已选集合覆盖的体素，Vᵢ 是候选 i 覆盖的体素。每次取能新增最多体素的候选，再更新 C。</p><p>教学算例中，A 有 100 格，已选视角覆盖 65 格。候选甲能看到 60 格，其中 55 格已覆盖。候选乙只看到 30 格，其中 10 格已覆盖。新增量分别是 5 和 20，乙会先被选中。</p><p>视锥只约束视线范围。遮挡、深度误差和表面颜色都会影响最终渲染。我的推断是，若重复的错位表面投进不同体素，计数甚至可能奖励配准误差。</p><pre class="equation">Δᵢ = |Vᵢ ∩ (A ∖ C)|
+C ← C ∪ Vᵢ</pre><p class="source-line">Source: <a href="https://arxiv.org/html/2612.16990v1" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section id="section-4"><p class="section-kind">Paper Notes</p><h2>04 · Training Against Generated History</h2><p>流匹配令干净视频潜变量为 z，独立高斯噪声为 ε，时间 t 从 0 走向 1。沿线性路径求导得到目标速度 z−ε。网络读取带噪潜变量、时间和条件 c，学习预测速度。c 中包含相机与历史参考，因而模型能学习同一噪声水平下应从哪里补充内容。</p><p>第一阶段监督相邻两段，第二阶段给出两段历史，再监督接下来的两段。第三阶段用多步去噪生成的历史作为条件，监督目标仍来自干净的未来。训练中也会出现先前片段的模糊或错位。</p><p>每个视频块含 73 帧，帧率为 15 fps。推理时下一段的参考依赖已经生成的画面。若某次错误通过建图验证，后续图像与该错误一致的可能性也会增加。</p><pre class="equation">z(t) = (1 − t) ε + t z
+L = E ‖fθ(z(t), t, c) − (z − ε)‖²</pre><p class="source-line">Source: <a href="https://arxiv.org/html/2612.16990v1" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section id="section-5"><p class="section-kind">Paper Notes</p><h2>05 · Revisit Accuracy and Overall Quality</h2><p>论文从 WorldScore 抽取 100 张静态场景图，室外场景占比较高，另设计带回访的路径。表 2 针对固定子集，在生成长度为 2 到 6 段时跨场景取平均。LPIPS 越小代表感知距离越小，SSIM 与 PSNR 越高说明结构和像素还原越接近参照。</p><p>PersistentMem 的三项分别为 0.3519、0.5169、18.33 dB，OctWorld 为 0.3876、0.4368、13.32 dB。表 3 加长到 8、10、12、14 段时，作者方法的 LPIPS 依次为 0.3374、0.4414、0.3778、0.3853。误差在第十段后回落，不能用单一斜率描述漂移。</p><p>表 1 在完整样本上考察综合质量。作者方法平均 53.90，AlayaWorld 为 58.12。前者内容对齐为 58.45，后者为 51.17，光度一致性却分别为 57.23 和 84.07。回访子集与完整样本的指标回答了不同问题。</p><p class="source-line">Source: <a href="https://arxiv.org/html/2612.16990v1" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section id="section-6"><p class="section-kind">Paper Notes</p><h2>06 · What Belongs in a Map</h2><p>对照已有的 VideoSRC 笔记，首帧投影只能提供起点看得见的内容。PersistentMem 能在走入侧廊后把新出现的墙面写入历史。这个能力取决于模型生成出的墙面是否能和已有观测配准。</p><p>我会分别记录第一次到达、离开后重访与真实相机采集之间的差异。前两次画面接近说明模型能复现自己的选择。真实场景的绝对尺度及遮挡背后的形状仍需独立观测验证。若画面里的人在离场期间移位，还要像 World-P³ 那样考虑状态何时更新。</p><p class="source-line">Source: <a href="https://arxiv.org/html/2612.16990v1" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section class="qa"><p class="section-kind">Discussion</p><h2>Reading Questions</h2><details><summary>Why keep the original keyframes?</summary><p>分开存放可保留各次观测的置信度与视点，读取时再按目标轨迹选取。</p></details><details><summary>Can a smaller view win?</summary><p>若它覆盖更多未被选中视角看到的体素，新增覆盖分数就会更高。</p></details><details><summary>What changes in the final training stage?</summary><p>训练条件加入模型生成的历史，后续目标继续使用干净片段。</p></details></section><section><h2>References</h2><ol class="sources"><li><a href="https://arxiv.org/html/2612.16990v1#S3.F2" target="_blank" rel="noopener">Original Figure 2 and Caption ↗</a></li><li><a href="https://arxiv.org/html/2612.16990v1" target="_blank" rel="noopener">Full Paper and Supplement ↗</a></li><li><a href="https://arxiv.org/abs/2612.16990" target="_blank" rel="noopener">Submission History and License ↗</a></li></ol><p class="small">Jiaxing Yu et al. · arXiv:2612.16990v1 · arXiv perpetual non-exclusive license · See original Figure 2 at source</p><p class="small">Verified on 2026-12-31. Paper results refer to the linked versions. Repository references were checked on this date.</p></section></article></main>  <footer class="wrap site-footer">
+    <p>© <span id="y"></span> Ezekiel Wang · raconiy.github.io</p>
+  </footer>
+
+  <a class="to-top" href="#top" aria-label="Back to top">↑</a>
+  <script src="js/main.js?v=20260920e"></script>
+</body>
+</html>
