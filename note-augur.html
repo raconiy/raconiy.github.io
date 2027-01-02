@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Motion Planning Before Pixel Synthesis in Image-to-Video Generation · Ezekiel Wang</title>
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="favicon.svg" />
+
+
+
+
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=20260920e" />
+  <script>
+    (() => {
+      const saved = localStorage.getItem("theme");
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+    })();
+  </script>
+<link rel="stylesheet" href="notes.css?v=20261012e">
+</head>
+<body class="page-notes"><header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="index.html">Ezekiel Wang</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="publications.html">Publications</a>
+        <a href="news.html">News</a>
+        <a href="experience.html">Experience</a>
+        <a class="is-active" href="notes.html">Notes</a>
+        <a href="life.html">Life</a>
+        <a href="travel.html">Travel</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle theme">
+          <span class="theme-icon theme-icon-sun" aria-hidden="true">☀</span>
+          <span class="theme-icon theme-icon-moon" aria-hidden="true">☾</span>
+        </button>
+        <a class="nav-cta" href="assets/wangxiangbo_cv.pdf?v=20260821g" target="_blank" rel="noopener">CV</a>
+      </nav>
+    </div>
+  </header><main id="top" class="wrap"><div class="note-header"><a class="back" href="notes.html">← Notes</a><p class="meta">Paper Notes / Updated 2027-01-01</p><h1>Motion Planning Before Pixel Synthesis in Image-to-Video Generation</h1><p class="english">First submitted 2026-12-21 UTC · Reading version: arXiv:2612.34189v1</p><p class="lede">一张图里，滚下斜坡的球会碰到哪个木块，哪个木块会留在原地？Augur 用同一个视频扩散网络先预测局部运动，再把首帧外观沿预测轨迹投影，供视频去噪时读取。在 Cosmos3-Edge 上，显式规划把方向平衡准确率从普通微调的 70.8% 提到 83.2%，单独加大运动区域的损失权重则得到 61.6%。</p></div><aside class="brief" aria-label="At a Glance"><h2>At a Glance</h2><ol><li>一张图里，滚下斜坡的球会碰到哪个木块，哪个木块会留在原地？</li><li>Augur 用同一个视频扩散网络先预测局部运动，再把首帧外观沿预测轨迹投影，供视频去噪时读取。</li><li>在 Cosmos3-Edge 上，显式规划把方向平衡准确率从普通微调的 70.8% 提到 83.2%，单独加大运动区域的损失权重则得到 61.6%。</li></ol></aside><details class="reading-toc" open><summary>Contents</summary><nav aria-label="Table of contents"><a href="#section-1">01 · The Shortcut in a Noisy Future</a><a href="#section-2">02 · Following Figure 3</a><a href="#section-3">03 · From Local Votes to Motion</a><a href="#section-4">04 · Two Training Signals</a><a href="#section-5">05 · Movement and Stillness</a><a href="#section-6">06 · Reading a Physical Claim</a></nav></details><article class="prose"><section id="section-1"><p class="section-kind">Paper Notes</p><h2>01 · The Shortcut in a Noisy Future</h2><p>输入是一张起始画面和一段文字，输出是碰撞过程的视频。论文关注能够从画面推断的连锁反应。若两个木块外观相似，球只会撞到其中一块，生成器需要同时决定谁动、往哪动、谁留在原处。</p><p>扩散训练时，模型能看到加过噪的真实未来。只要噪声还没有完全盖住位移，比较首帧和后续帧就有机会找到移动的物体。作者把这种利用训练输入提前获知运动结果的现象称为运动状态泄漏。推理起点只有随机噪声，依赖这条线索的预测就会失去依据。</p><p class="source-line">Source: <a href="https://arxiv.org/html/2612.34189v1" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section id="section-2"><p class="section-kind">Paper Notes</p><h2>02 · Following Figure 3</h2><figure class="paper-figure"><a href="augur-f3.png" target="_blank" rel="noopener"><img src="augur-f3.png" alt="Figure 3 · Physics Planning and Video Rendering in Augur" loading="lazy"></a><figcaption><strong>Figure 3 · Physics Planning and Video Rendering in Augur</strong><br>Qingran Cai et al. · arXiv:2612.34189v1 · CC BY 4.0 · Original Figure 3 · <a href="https://arxiv.org/html/2612.34189v1#S4.F3" target="_blank" rel="noopener">Paper & Caption ↗</a></figcaption></figure><p>从图 3 左侧的首帧和文本开始。蓝色路径调用预训练视频 Transformer，启用负责运动预测的低秩适配器。它只接触起始条件。首帧的一个 32 × 32 像素标记内部还分成 8 × 8 个小格。预测头结合标记的上下文与每个小格的像素，给出身份向量、深度及随时间变化的位移和局部仿射参数。</p><p>沿图中间的箭头，固定渲染模块把不同小格的运动提议合成轨迹，再将首帧内容沿轨迹搬运，得到一串粗略的外观提示。若木块翻倒，顶端与底端有不同的位移，局部仿射参数允许这种变化。</p><p>紫色路径切换到负责成像的另一套适配器。搬运图嵌入视频标记，每一步去噪都能看到它。生成器据此填充纹理、边缘和遮挡后新出现的区域。检查图中两条路径时，可以追问每一次计算能看到多少未来信息。</p><p class="source-line">Source: <a href="https://arxiv.org/html/2612.34189v1#S4.F3" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section id="section-3"><p class="section-kind">Paper Notes</p><h2>03 · From Local Votes to Motion</h2><p>设 c 是要估计运动的小格，j 是提供候选运动的小格。作者按两个身份向量的平方距离分配投票权重。下式对同一查询的所有候选归一化，权重之和为一。e 是网络学出的连续特征，接近意味着更愿意共享运动。</p><p>式 3 附近的局部提议还要根据两格的空间偏移修正。想象一块木板绕底部旋转，底部的平移量接近零。它若直接将自己的平移复制给顶部，木板就无法翻倒。仿射项把相对位置纳入提议，让同一物体不同位置可以共享转动规律。</p><p>教学算例只取两个候选，平方距离分别为 0 和 ln 3，指数权重为 1 和三分之一，归一化后各占 75% 与 25%。即使多数权重落在正确木块上，错误候选仍能拉偏预测，接触瞬间尤其需要注意相邻物体的身份混淆。</p><pre class="equation">w(c,j) = exp(−‖e_c − e_j‖²) / Σₖ exp(−‖e_c − eₖ‖²)</pre><p class="source-line">Source: <a href="https://arxiv.org/html/2612.34189v1" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section id="section-4"><p class="section-kind">Paper Notes</p><h2>04 · Two Training Signals</h2><p>作者冻结主干，在一次训练中分别更新两套适配器。模拟器提供可见表面随时间移动的监督，第一遍的预测头学习把初始条件映射到运动。第二遍训练使用模拟轨迹构建的搬运图，流匹配目标负责训练成像适配器和条件嵌入。</p><p>下式是流匹配的教学写法。用 t 从 0 到 1 表示从噪声 ε 走向干净视频潜变量 z 的过程，直线插值的速度为 z−ε。给模型加入条件图 M 后，它只需在每个时刻拟合带条件的速度场。论文中两套适配器各有自己的训练目标。</p><p>推理先预测一份计划，随后在多步采样中复用。训练时渲染器见过模拟轨迹，测试时上游可能已经预测错了碰撞方向。若要量化误差来自哪一遍，可以固定同一随机种子，比较真实轨迹与预测轨迹各自驱动的输出。</p><pre class="equation">z(t) = (1 − t)ε + tz
+L = E ‖vθ(z(t), t, M) − (z − ε)‖²</pre><p class="source-line">Source: <a href="https://arxiv.org/html/2612.34189v1" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section id="section-5"><p class="section-kind">Paper Notes</p><h2>05 · Movement and Stillness</h2><p>表 2 的 ChainReaction-52K 测试使用 514 条视频，共评 726 个物体，其中 429 个应当运动，297 个应当静止。Move 指标要求真实运动者确实移动且方向偏差在 60° 内。方向平衡准确率把这项召回率和静止者正确率等权平均，两项均越高越好。</p><p>表 3 固定 Cosmos3-Edge。普通微调的 Move 与平衡准确率为 0.692 和 0.708。提高运动区域损失权重时分别为 0.811 和 0.616，Augur 则为 0.802 和 0.832。利用下式从四舍五入后的数据反推，运动加权组静止者正确率约为 0.421，Augur 约为 0.862。这个推算解释了为何只看运动召回会选中另一行。</p><p>只加大高噪声训练的平衡准确率已达 0.771。换到 RigidBench 变体时，普通微调、高噪声训练、Augur 分别为 0.497、0.551、0.567。后两者只差 1.6 个百分点。跨场景的额外收益比主测试集小。</p><pre class="equation">Still ≈ 2 × BAcc_dir − Move_dir</pre><p class="source-line">Source: <a href="https://arxiv.org/html/2612.34189v1" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section id="section-6"><p class="section-kind">Paper Notes</p><h2>06 · Reading a Physical Claim</h2><p>表 2 中 Cosmos3-Edge 普通微调和 Augur 的 FVD 分别为 36.0 与 26.9，越低表示视频特征分布越接近参考。背景一致性两行都是 97.2。整体分布与接触后的方向各自解释一种误差，单个木块何时被击中还要看逐物体轨迹。</p><p>我把它和 WorldFlow 放在一起读。WorldFlow 的前级输出可以交给不同渲染器，Augur 的中间结果则可以直接对照模拟轨迹。若场景里的初速度或材料完全不可见，同一张图能对应多种结局。此时更合适的检查是各结局出现的频率与给定初始条件的分布是否相符。</p><p class="source-line">Source: <a href="https://arxiv.org/html/2612.34189v1" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section class="qa"><p class="section-kind">Discussion</p><h2>Reading Questions</h2><details><summary>Why hide noisy future frames?</summary><p>中等噪声下仍可从后续帧辨认哪些物体移动，规划器只读首帧和文字能排除这条路径。</p></details><details><summary>Why can motion recall rise while balance falls?</summary><p>静止物体被误触发也会扣分，运动区域加权组的反推静止正确率约为 42.1%。</p></details><details><summary>When is the plan sampled?</summary><p>第一次前向由首帧与提示生成计划，第二遍在多次去噪中重复读取同一搬运条件。</p></details></section><section><h2>References</h2><ol class="sources"><li><a href="https://arxiv.org/html/2612.34189v1#S4.F3" target="_blank" rel="noopener">Original Figure and Caption ↗</a></li><li><a href="https://arxiv.org/html/2612.34189v1" target="_blank" rel="noopener">Full Paper and Supplement ↗</a></li><li><a href="https://arxiv.org/abs/2612.34189" target="_blank" rel="noopener">Submission History and License ↗</a></li><li><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Figure License ↗</a></li><li><a href="https://github.com/SJTU-DeepDeltaLab/Augur" target="_blank" rel="noopener">Official Repository ↗</a></li></ol><p class="small">Qingran Cai et al. · arXiv:2612.34189v1 · CC BY 4.0 · Original Figure 3</p><p class="small">Verified on 2027-01-01. Paper results refer to the linked versions. Repository references were checked on this date.</p></section></article></main>  <footer class="wrap site-footer">
+    <p>© <span id="y"></span> Ezekiel Wang · raconiy.github.io</p>
+  </footer>
+
+  <a class="to-top" href="#top" aria-label="Back to top">↑</a>
+  <script src="js/main.js?v=20260920e"></script>
+</body>
+</html>
