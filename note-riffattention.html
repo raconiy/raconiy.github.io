@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Classifying Heads by Stability over Long Rollouts: Training-Free Sparse Attention for Autoregressive Video Diffusion · Ezekiel Wang</title>
+
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="favicon.svg" />
+
+
+
+
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700&family=Source+Serif+4:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=20260920e" />
+  <script>
+    (() => {
+      const saved = localStorage.getItem("theme");
+      const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.setAttribute("data-theme", saved || (prefersDark ? "dark" : "light"));
+    })();
+  </script>
+<link rel="stylesheet" href="notes.css?v=20261012e">
+</head>
+<body class="page-notes"><header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="index.html">Ezekiel Wang</a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="publications.html">Publications</a>
+        <a href="news.html">News</a>
+        <a href="experience.html">Experience</a>
+        <a class="is-active" href="notes.html">Notes</a>
+        <a href="life.html">Life</a>
+        <a href="travel.html">Travel</a>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle theme">
+          <span class="theme-icon theme-icon-sun" aria-hidden="true">☀</span>
+          <span class="theme-icon theme-icon-moon" aria-hidden="true">☾</span>
+        </button>
+        <a class="nav-cta" href="assets/wangxiangbo_cv.pdf?v=20260821g" target="_blank" rel="noopener">CV</a>
+      </nav>
+    </div>
+  </header><main id="top" class="wrap"><div class="note-header"><a class="back" href="notes.html">← Notes</a><p class="meta">Paper Notes / Updated 2027-01-02</p><h1>Classifying Heads by Stability over Long Rollouts: Training-Free Sparse Attention for Autoregressive Video Diffusion</h1><p class="english">First submitted 2026-12-29 UTC · Reading version: arXiv:2612.46189v1</p><p class="lede">流式视频扩散每生成一段，都要从历史缓存读取信息，逐个注意力头实时寻找相关区域也会花费时间。RiffAttention 用长序列校准识别能沿用固定位置的头，再为其余头逐块分配读取预算。单张 H100 上生成 30 秒 LongLive 视频时，扩散循环加速 1.74 倍，包含文本编码和视频解码的全程加速为 1.40 倍。</p></div><aside class="brief" aria-label="At a Glance"><h2>At a Glance</h2><ol><li>流式视频扩散每生成一段，都要从历史缓存读取信息，逐个注意力头实时寻找相关区域也会花费时间。</li><li>RiffAttention 用长序列校准识别能沿用固定位置的头，再为其余头逐块分配读取预算。</li><li>单张 H100 上生成 30 秒 LongLive 视频时，扩散循环加速 1.74 倍，包含文本编码和视频解码的全程加速为 1.40 倍。</li></ol></aside><details class="reading-toc" open><summary>Contents</summary><nav aria-label="Table of contents"><a href="#section-1">01 · What Changes as the Window Moves</a><a href="#section-2">02 · Reading the Coverage Plot</a><a href="#section-3">03 · Why the Minimum Comes First</a><a href="#section-4">04 · Choosing Tiles at Inference</a><a href="#section-5">05 · Quality at Matched Seeds</a><a href="#section-6">06 · Where Calibration Ends</a></nav></details><article class="prose"><section id="section-1"><p class="section-kind">Paper Notes</p><h2>01 · What Changes as the Window Moves</h2><p>自回归模型逐块生成视频。一个块含三张潜帧，生成当前块时需要读取缓存中的键 K 与值 V。查询 Q 决定读取的权重。论文将一批相邻的查询和键组织成计算块，称为 tile。跳过一个块可以省去这一整块内的点积和对值的加权求和。</p><p>LongLive 使用的窗口填满后包括固定保留的开头、最近两块和当前块。固定的相对位置指窗口中的槽位。镜头向前走，同一个槽位可以先对应路口，后来对应商店。若查询总偏向最近的同一空间区域，位置可以复用。若主体正好横穿画面，有些头就要追随内容。</p><p class="source-line">Source: <a href="https://arxiv.org/html/2612.46189v1" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section id="section-2"><p class="section-kind">Paper Notes</p><h2>02 · Reading the Coverage Plot</h2><p>打开原文图 2a，横向按注意力头读。先为每个头和每一条提示词得到一条随时间变化的覆盖率曲线，再把整条曲线的最低值作为这个提示词的代表。图中红色虚线对应 100 条提示的中位数，蓝色带给出了另 1000 条提示的第十至第九十百分位。</p><p>这里的覆盖率指选中的键块在完整注意力里合计分到了多少权重。筛选依据直接来自完整计算，因此在未选中的区域也能看到原本会被漏掉的权重。图里有的头中位数高，较低分位却下降，说明某些提示会令它偏离模板。</p><p>沿 Figure 6 的离线部分看，作者先用 10 条提示在窗口刚填满的第 4 块建立查找表，目标覆盖率 0.90。再用另外 100 条提示检查表在后续生成中的适用性。分类结果决定在线阶段走查表还是计算内容相关性。</p><p class="source-line">Source: <a href="https://arxiv.org/html/2612.46189v1#S4.F2" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section id="section-3"><p class="section-kind">Paper Notes</p><h2>03 · Why the Minimum Comes First</h2><p>式 7 用 p 表示提示，t 表示生成块，c 是当前注意力头在这一条件下的覆盖率。每条提示先查最差时刻，再跨提示取中位数。分数达到 0.80 的头沿用模板。每个头的模式在生成开始前就确定下来。</p><p>教学算例里，三条提示在三个时间块上的覆盖率分别为 (0.95, 0.94, 0.40)、(0.91, 0.74, 0.95)、(0.89, 0.91, 0.92)。三条曲线各自最低为 0.40、0.74、0.89，中位数为 0.74。若先逐时刻取中位数，得到 0.91、0.91、0.92，最小值为 0.91。后一种统计会把发生在不同时间的失败遮住。</p><p>论文在 LongLive 上检查第 4 至 40 块，在 Self Forcing 上检查第 4 至 7 块。分到内容选择路径的头各占 24.86% 和 0.21%。两个观察窗口差距很大，后者遇到一次低谷的机会也更少。</p><pre class="equation">score = medianₚ [minₜ c(p,t)]
+reuse = 1 if score ≥ 0.80 else 0</pre><p class="source-line">Source: <a href="https://arxiv.org/html/2612.46189v1" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section id="section-4"><p class="section-kind">Paper Notes</p><h2>04 · Choosing Tiles at Inference</h2><p>作者复用预训练权重，额外工作发生在校准和推理阶段。前 3 块使用完整注意力。第 4 块起，模板头直接查表。内容头把每个查询块与候选键块分别求平均，用两者点积选出得分最高的若干键块，再在选中的范围内计算注意力。</p><p>式 9 中 C 表示保留得分最高的 m 块后，在校准提示上得到的平均覆盖率。对每个查询块 q，先在时刻 t 找到达到 0.90 所需的最小块数，再取时间维最大值。若某个查询在三个时刻分别需要 2、5、3 块，推理预算就固定为 5，具体位置随内容变化。</p><p>图 5 讨论模板头的一项额外处理。将较早潜帧选中的空间区域与最近历史潜帧求交并比。参与比较的最小交并比超过 0.70 时，查找表可以跳过完全位于更早历史内的块。跨边界的块仍保留。原缓存保留了这些键值，减少的是本次访问。</p><p>官方仓库提供 LongLive 的预设与离线校准入口。直接运行预设时，首次建表的成本已由作者承担。换到不同的历史窗口布局，表中的相对地址与当前历史之间的对应关系要重新核对。</p><pre class="equation">κ(q) = maxₜ min { m | Cₜ,ᵩ(m) ≥ 0.90 }</pre><p class="source-line">Source: <a href="https://arxiv.org/html/2612.46189v1" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section id="section-5"><p class="section-kind">Paper Notes</p><h2>05 · Quality at Matched Seeds</h2><p>主表使用一张 H100，批量为一，模型输入分辨率为 832 × 480。速度实验在预热后对固定的 20 条提示分别运行扩散计时与完整计时，种子为零。30 秒 LongLive 有 120 个潜帧，5 秒 Self Forcing 有 21 个潜帧。两组分别使用 VBench-Long 和 VBench，总分越高越好。</p><p>表 1 中，LongLive 的扩散吞吐量从 21.54 到 37.44 fps，端到端从 14.38 到 20.10 fps。后者包括文本编码和 VAE 解码。VBench-Long 为 80.59 与 80.68。Self Forcing 的端到端从 15.17 到 19.51 fps，VBench 从 82.36 到 82.30。表中小幅分差没有给出足以判断显著性的区间。</p><p>再看 LongLive 的消融。全部使用模板时，端到端加速达 1.43 倍，和完整注意力输出配对的 PSNR 只有 15.97 dB。全部使用内容选择时为 1.35 倍和 18.67 dB。混合方案为 1.40 倍和 17.84 dB。PSNR 越高，越接近相同提示、相同种子的稠密结果。三组 VBench 总分依次是 80.69、80.97、80.68。</p><p class="source-line">Source: <a href="https://arxiv.org/html/2612.46189v1" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section id="section-6"><p class="section-kind">Paper Notes</p><h2>06 · Where Calibration Ends</h2><p>我的读法是，先看读出的结果是否接近原始视频，再看观看体验。若一种方法让人物改走街道另一边，画面仍可能流畅清晰，逐像素分数却会明显下降。模型已经接入预设相机轨迹或动作控制时，还需要对照动作执行和几何指标。</p><p>联系 SedimentKV 的历史采样，留在缓存中和这一步能读到是两个条件。可做一个直接验证，保存同一时刻的缓存，固定噪声，仅在回访片段恢复稠密读取，检查被遗漏的细节能否回来。该设想还需实测，文中 30 秒数据覆盖的是指定窗口和骨干。</p><p>与 SpecAhead 结合时，大模型层间特征本身可能随稀疏读取发生变化。调度头依赖这些特征，原来的草稿长度分布也可能随之移动。两个独立测速值直接相乘会遗漏这一依赖。</p><p class="source-line">Source: <a href="https://arxiv.org/html/2612.46189v1" target="_blank" rel="noopener">Paper / Official Implementation ↗</a></p></section><section class="qa"><p class="section-kind">Discussion</p><h2>Reading Questions</h2><details><summary>What does a fixed position refer to?</summary><p>固定的是滑动窗口中的相对槽位，同一格随生成推进会对应不同的历史帧。</p></details><details><summary>Why can a head change its selected tiles with a fixed budget?</summary><p>校准先确定数量，当前查询和键的相似度决定这一轮的具体位置。</p></details><details><summary>Does pruning reduce the size of the cache?</summary><p>文中的历史裁剪更新查找表，缓存本身仍保留历史键值，节省主要来自减少读取和计算。</p></details></section><section><h2>References</h2><ol class="sources"><li><a href="https://arxiv.org/html/2612.46189v1#S4.F2" target="_blank" rel="noopener">Original Figure 2 and Caption ↗</a></li><li><a href="https://arxiv.org/html/2612.46189v1" target="_blank" rel="noopener">Full Paper and Supplement ↗</a></li><li><a href="https://arxiv.org/abs/2612.46189" target="_blank" rel="noopener">Submission History and License ↗</a></li><li><a href="https://github.com/amap-cvlab/RiffAttention" target="_blank" rel="noopener">Official Code and Inference Presets ↗</a></li></ol><p class="small">Yihan Guo et al. · arXiv:2612.46189v1 · arXiv perpetual non-exclusive license · See original Figure 2 at source</p><p class="small">Verified on 2027-01-02. Paper results refer to the linked versions. Repository references were checked on this date.</p></section></article></main>  <footer class="wrap site-footer">
+    <p>© <span id="y"></span> Ezekiel Wang · raconiy.github.io</p>
+  </footer>
+
+  <a class="to-top" href="#top" aria-label="Back to top">↑</a>
+  <script src="js/main.js?v=20260920e"></script>
+</body>
+</html>
